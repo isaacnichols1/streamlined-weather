@@ -97,6 +97,6 @@ if [[ "$1" == "today" ]]; then
     echo "Weather for $NAME, $STATE_NAME today:"
     echo "$WEATHER" | jq -r '"Current Temperature: \(.current.temperature_2m) °C\nCurrent Wind Speed: \(.current.wind_speed_10m) KM/H"'
 else
-    echo "BAD"
+    echo -e "Usage: streamlinedweather [command] [args]\nFor today's weather, use streamlinedweather today [city] [state]"
 fi
 
