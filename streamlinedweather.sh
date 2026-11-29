@@ -95,7 +95,7 @@ if [[ "$1" == "today" ]]; then
     WEATHER=$(curl -s "https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,wind_speed_10m,weather_code")
 
     echo "Weather for $NAME, $STATE_NAME today:"
-    echo "$WEATHER" | jq '{temp: .current.temperature_2m, wind: .current.wind_speed_10m, code: .current.weather_code}'
+    echo "$WEATHER" | jq -r '"Current Temperature: \(.current.temperature_2m) °C\nCurrent Wind Speed: \(.current.wind_speed_10m) KM/H"'
 else
     echo "BAD"
 fi
