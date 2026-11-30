@@ -38,5 +38,5 @@ Will display info for West Lafayette, Indiana
 - [x] allow user to set default location
 - [x] allow user to set default units
 - [x] implement usage guide
-##Link to video walkthrough
+## Link to video walkthrough
 ADD ME!
