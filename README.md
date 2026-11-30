@@ -10,9 +10,8 @@ MVP goal - allow user to access weather info of their choosing for a location th
 Future plans - more user customizability, scheduling of info sending
 ## Tech Stack
 Utilizes:
--Bash
+-Bash scripting
 -curl
--grep
 -awk
--weather API
-
+-OpenMeteo API (https://open-meteo.com/)
+-jq
