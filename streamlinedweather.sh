@@ -71,7 +71,11 @@ if [[ "$1" == "today" ]]; then
     WINDUNIT=$(awk "NR==2" "$file")
 
     CITY="${2:-$DEFAULT_CITY}"
-    STATE="${3:-$DEFAULT_STATE}"
+    if [[ -n $2 && -z $3 ]]; then
+	STATE="${3:-}"
+    else
+	STATE="${3:-$DEFAULT_STATE}"
+    fi
     #State name is formatted
     STATE_UPPER="${STATE^^}"
     if [[ -n "$STATE" ]]; then
@@ -168,6 +172,10 @@ elif [[ "$1" == "help" ]]; then
 	echo "This information is stored in settings.txt."
 	echo ""
 	echo "Thanks for using Streamlined Weather!"
+#User usage guide and helpful tips
+elif [[ "$1" == "help" ]]; then
+    echo -e ""
+
 else
     echo -e "Usage: ./streamlinedweather [command] [args]\nUse ./streamlinedweather.sh help for a list of commands and usages"
 fi
