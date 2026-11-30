@@ -1,6 +1,5 @@
 #!/bin/bash
-#Initial - Allow user to get today's weather info for a specific location.
-#Command format - streamlinedweather today [city] [state] [-tags]
+#Command format - ./streamlinedweather today [city] [state] [-tags]
 
 #Declares the abbreviation for states so that the state abbreviation can be used
 declare -A STATES=(
@@ -113,19 +112,19 @@ if [[ "$1" == "today" ]]; then
         --arg temp "$TEMPPULL" \
         --arg wind "$WINDUNIT" \
         '"Current Temperature: \(.current.temperature_2m) °\($temp)\nCurrent Wind Speed: \(.current.wind_speed_10m) \($wind)"'
-elif [[ "$1" == "set"  ]]; then #usage: streamlinedweather set [setting] [choice]
+elif [[ "$1" == "set"  ]]; then #usage: ./streamlinedweather set [setting] [choice]
     if [[ "$2" == "tempunits" ]]; then
 	if [[ "$3" == "C" || "$3" == "F" ]]; then
 	    sed -i "1s/.*/$3/" "$file"
 	else
-	    echo -e "Usage: streamlinedweather set tempunits [units]\nUse either C or F"
+	    echo -e "Usage: ./streamlinedweather set tempunits [units]\nUse either C or F"
 	    exit 1
 	fi
     elif [[ "$2" == "windunits" ]]; then 
 	if [[ "$3" == "kmh" || "$3" == "mph" ]]; then
 	    sed -i "2s/.*/$3/" "$file"
 	else
-	    echo -e "Usage: streamlinedweather set windunits [units]\nUse either kmh or mph"
+	    echo -e "Usage: ./streamlinedweather set windunits [units]\nUse either kmh or mph"
 	    exit 1
 	fi
     elif [[ "$2" == "city" ]]; then
@@ -133,9 +132,9 @@ elif [[ "$1" == "set"  ]]; then #usage: streamlinedweather set [setting] [choice
     elif [[ "$2" == "state" ]]; then
 	sed -i "4s/.*/$3/" "$file"
     else
-        echo -e "Usage: streamlinedweather set [setting] [choice]\nOptions: tempunits windunits city state"
+        echo -e "Usage: ./streamlinedweather set [setting] [choice]\nOptions: tempunits windunits city state"
     fi
 else
-    echo -e "Usage: streamlinedweather [command] [args]\nFor today's weather in a specific place, use streamlinedweather today [city] [state]\nTo update default settings, use streamlinedweather set [setting] [choice]"
+    echo -e "Usage: ./streamlinedweather [command] [args]\nFor today's weather in a specific place, use streamlinedweather today [city] [state]\nTo update default settings, use streamlinedweather set [setting] [choice]"
 fi
 
