@@ -7,9 +7,6 @@ I wanted an easy to use, quick weather tool that gives you info you need
 Streamlined Weather intends to simplify user experience
 Get the info you want, instantly
 Get info in a single command
-## Roadmap
-MVP goal - allow user to access weather info of their choosing for a location they enter
-Future plans - more user customizability, scheduling of info sending
 ## Tech Stack
 Utilizes:
 -Bash scripting
@@ -35,7 +32,7 @@ This will update the default city to 'West Lafayette'
 Ensure the state is also updated
 ./streamlinedweather.sh today
 Will display info for West Lafayette, Indiana
-##Roadmap
+## Roadmap
 - [x] fetch the weather data and have it display
 - [x] make weather data display cleanly
 - [x] allow user to set default location
