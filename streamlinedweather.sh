@@ -1,6 +1,6 @@
 #!/bin/bash
-# Initial - Allow user to get today's weather info for a specific location.
-# Command format - streamlinedweather today [city] [state] [-tags]
+#Initial - Allow user to get today's weather info for a specific location.
+#Command format - streamlinedweather today [city] [state] [-tags]
 
 #Declares the abbreviation for states so that the state abbreviation can be used
 declare -A STATES=(
@@ -56,13 +56,21 @@ declare -A STATES=(
     [WY]="Wyoming"
 )
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+file="$SCRIPT_DIR/settings.txt"
 if [[ "$1" == "today" ]]; then
-    if [[ -z "$2" ]]; then #Checks if empty
-        echo "Usage: streamlinedweather today [city] [state]" #Change this later so that it will accept the "default" value if these are empty
-        exit 1
+    DEFAULT_CITY=$(awk "NR==3" "$file")
+    DEFAULT_STATE=$(awk "NR==4" "$file")
+    TEMPPULL=$(awk "NR==1" "$file")
+    if [[ "$TEMPPULL" == "F" ]]; then
+	TEMPUNIT="fahrenheit"
+    else
+	TEMPUNIT="celsius"
     fi
-    CITY="$2"
-    STATE="${3:-}"
+    WINDUNIT=$(awk "NR==2" "$file")
+
+    CITY="${2:-$DEFAULT_CITY}"
+    STATE="${3:-$DEFAULT_STATE}"
     STATE_UPPER="${STATE^^}"
     if [[ -n "$STATE" ]]; then
         STATE_UPPER="${STATE^^}"
@@ -89,13 +97,38 @@ if [[ "$1" == "today" ]]; then
     STATE_NAME=$(echo "$LOCATION" | jq -r '.admin1 // empty')
 
     if [[ -z "$LAT" || -z "$LON" ]]; then
-        echo "City not found."
+        echo -e "City not found.\nIf the city or state has multiple words in its name, put it in parenthesis"
         exit 1
     fi
-    WEATHER=$(curl -s "https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,wind_speed_10m,weather_code")
+    WEATHER=$(curl -s "https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,wind_speed_10m&temperature_unit=$TEMPUNIT&wind_speed_unit=$WINDUNIT")
 
     echo "Weather for $NAME, $STATE_NAME today:"
-    echo "$WEATHER" | jq -r '"Current Temperature: \(.current.temperature_2m) °C\nCurrent Wind Speed: \(.current.wind_speed_10m) KM/H"'
+    echo "$WEATHER" | jq -r \
+        --arg temp "$TEMPPULL" \
+        --arg wind "$WINDUNIT" \
+        '"Current Temperature: \(.current.temperature_2m) °\($temp)\nCurrent Wind Speed: \(.current.wind_speed_10m) \($wind)"'
+elif [[ "$1" == "set"  ]]; then
+    if [[ "$2" == "tempunits" ]]; then
+	if [[ "$3" == "C" || "$3" == "F" ]]; then
+	    sed -i "1s/.*/$3/" "$file"
+	else
+	    echo -e "Usage: streamlinedweather set tempunits [units]\nUse either C or F"
+	    exit 1
+	fi
+    elif [[ "$2" == "windunits" ]]; then 
+	if [[ "$3" == "kmh" || "$3" == "mph" ]]; then
+	    sed -i "2s/.*/$3/" "$file"
+	else
+	    echo -e "Usage: streamlinedweather set windunits [units]\nUse either kmh or mph"
+	    exit 1
+	fi
+    elif [[ "$2" == "city" ]]; then
+	sed -i "3s/.*/$3/" "$file"
+    elif [[ "$2" == "state" ]]; then
+	sed -i "4s/.*/$3/" "$file"
+    else
+        echo -e "Usage: streamlinedweather set [setting] [choice]\nOptions: tempunits windunits city state"
+    fi
 else
     echo -e "Usage: streamlinedweather [command] [args]\nFor today's weather, use streamlinedweather today [city] [state]"
 fi
