@@ -71,7 +71,11 @@ if [[ "$1" == "today" ]]; then
     WINDUNIT=$(awk "NR==2" "$file")
 
     CITY="${2:-$DEFAULT_CITY}"
-    STATE="${3:-$DEFAULT_STATE}"
+    if [[ -n $2 && -z $3 ]]; then
+	STATE="${3:-}"
+    else
+	STATE="${3:-$DEFAULT_STATE}"
+    fi
     #State name is formatted
     STATE_UPPER="${STATE^^}"
     if [[ -n "$STATE" ]]; then
@@ -134,6 +138,10 @@ elif [[ "$1" == "set"  ]]; then #usage: ./streamlinedweather set [setting] [choi
     else
         echo -e "Usage: ./streamlinedweather set [setting] [choice]\nOptions: tempunits windunits city state"
     fi
+#User usage guide and helpful tips
+elif [[ "$1" == "help" ]]; then
+    echo -e ""
+
 else
     echo -e "Usage: ./streamlinedweather [command] [args]\nFor today's weather in a specific place, use streamlinedweather today [city] [state]\nTo update default settings, use streamlinedweather set [setting] [choice]"
 fi
