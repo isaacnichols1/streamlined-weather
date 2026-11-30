@@ -121,14 +121,14 @@ elif [[ "$1" == "set"  ]]; then #usage: ./streamlinedweather set [setting] [choi
 	if [[ "$3" == "C" || "$3" == "F" ]]; then
 	    sed -i "1s/.*/$3/" "$file"
 	else
-	    echo -e "Usage: ./streamlinedweather set tempunits [units]\nUse either C or F"
+	    echo -e "Usage: ./streamlinedweather.sh set tempunits [units]\nUse either C or F"
 	    exit 1
 	fi
     elif [[ "$2" == "windunits" ]]; then 
 	if [[ "$3" == "kmh" || "$3" == "mph" ]]; then
 	    sed -i "2s/.*/$3/" "$file"
 	else
-	    echo -e "Usage: ./streamlinedweather set windunits [units]\nUse either kmh or mph"
+	    echo -e "Usage: ./streamlinedweather.sh set windunits [units]\nUse either kmh or mph"
 	    exit 1
 	fi
     elif [[ "$2" == "city" ]]; then
@@ -136,7 +136,7 @@ elif [[ "$1" == "set"  ]]; then #usage: ./streamlinedweather set [setting] [choi
     elif [[ "$2" == "state" ]]; then
 	sed -i "4s/.*/$3/" "$file"
     else
-        echo -e "Usage: ./streamlinedweather set [setting] [choice]\nOptions: tempunits windunits city state"
+        echo -e "Usage: ./streamlinedweather.sh set [setting] [choice]\nOptions: tempunits windunits city state"
     fi
 #User guide and helpful tips
 elif [[ "$1" == "help" ]]; then
