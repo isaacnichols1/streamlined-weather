@@ -55,10 +55,12 @@ declare -A STATES=(
     [WI]="Wisconsin"
     [WY]="Wyoming"
 )
-
+#Grabs the script directory and settings file name
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 file="$SCRIPT_DIR/settings.txt"
+#Gets weather for today
 if [[ "$1" == "today" ]]; then
+    #settings order is tempunit, windunit, default city, default state
     DEFAULT_CITY=$(awk "NR==3" "$file")
     DEFAULT_STATE=$(awk "NR==4" "$file")
     TEMPPULL=$(awk "NR==1" "$file")
@@ -71,6 +73,7 @@ if [[ "$1" == "today" ]]; then
 
     CITY="${2:-$DEFAULT_CITY}"
     STATE="${3:-$DEFAULT_STATE}"
+    #State name is formatted
     STATE_UPPER="${STATE^^}"
     if [[ -n "$STATE" ]]; then
         STATE_UPPER="${STATE^^}"
@@ -78,9 +81,11 @@ if [[ "$1" == "today" ]]; then
             STATE="${STATES[$STATE_UPPER]}"
         fi
     fi
+    #Formats cityname for usage
     QUERY="${CITY// /%20}"
     GEOLOCATION=$(curl -s "https://geocoding-api.open-meteo.com/v1/search?name=${QUERY}&count=100&format=json")
     if [[ -n "$STATE" ]]; then
+	#Parses location data
         LOCATION=$(echo "$GEOLOCATION" | jq -c \
             --arg state "$STATE" \
             '[.results[]? | select(
@@ -90,7 +95,7 @@ if [[ "$1" == "today" ]]; then
     else
         LOCATION=$(echo "$GEOLOCATION" | jq -c '.results[0] // empty')
     fi
-
+#Lat and Lon are used for the api call
     LAT=$(echo "$LOCATION" | jq -r '.latitude // empty')
     LON=$(echo "$LOCATION" | jq -r '.longitude // empty')
     NAME=$(echo "$LOCATION" | jq -r '.name // empty')
@@ -100,6 +105,7 @@ if [[ "$1" == "today" ]]; then
         echo -e "City not found.\nIf the city or state has multiple words in its name, put it in parenthesis"
         exit 1
     fi
+    #Grabs weather data from OpenMeteo API
     WEATHER=$(curl -s "https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,wind_speed_10m&temperature_unit=$TEMPUNIT&wind_speed_unit=$WINDUNIT")
 
     echo "Weather for $NAME, $STATE_NAME today:"
@@ -107,7 +113,7 @@ if [[ "$1" == "today" ]]; then
         --arg temp "$TEMPPULL" \
         --arg wind "$WINDUNIT" \
         '"Current Temperature: \(.current.temperature_2m) °\($temp)\nCurrent Wind Speed: \(.current.wind_speed_10m) \($wind)"'
-elif [[ "$1" == "set"  ]]; then
+elif [[ "$1" == "set"  ]]; then #usage: streamlinedweather set [setting] [choice]
     if [[ "$2" == "tempunits" ]]; then
 	if [[ "$3" == "C" || "$3" == "F" ]]; then
 	    sed -i "1s/.*/$3/" "$file"
@@ -130,6 +136,6 @@ elif [[ "$1" == "set"  ]]; then
         echo -e "Usage: streamlinedweather set [setting] [choice]\nOptions: tempunits windunits city state"
     fi
 else
-    echo -e "Usage: streamlinedweather [command] [args]\nFor today's weather, use streamlinedweather today [city] [state]"
+    echo -e "Usage: streamlinedweather [command] [args]\nFor today's weather in a specific place, use streamlinedweather today [city] [state]\nTo update default settings, use streamlinedweather set [setting] [choice]"
 fi
 
