@@ -138,6 +138,7 @@ elif [[ "$1" == "set"  ]]; then #usage: ./streamlinedweather set [setting] [choi
     else
         echo -e "Usage: ./streamlinedweather set [setting] [choice]\nOptions: tempunits windunits city state"
     fi
+#User guide and helpful tips
 elif [[ "$1" == "help" ]]; then
     echo "Streamlined Weather is a helpful script that will quickly get you weather data for a specific location, anywhere in the world."
 	echo ""
@@ -172,10 +173,6 @@ elif [[ "$1" == "help" ]]; then
 	echo "This information is stored in settings.txt."
 	echo ""
 	echo "Thanks for using Streamlined Weather!"
-#User usage guide and helpful tips
-elif [[ "$1" == "help" ]]; then
-    echo -e ""
-
 else
     echo -e "Usage: ./streamlinedweather [command] [args]\nUse ./streamlinedweather.sh help for a list of commands and usages"
 fi
